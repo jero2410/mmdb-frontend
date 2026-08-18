@@ -1,62 +1,34 @@
-import { useEffect, useState } from "react";
 import type { Movie } from "../types/movie.types";
 import { formatMinutes } from "../utils/timeFormatter";
+import { useParams } from "react-router";
+import { useFetch } from "../hooks/useFetch";
 
-export function MovieDetails({ movieID }: { movieID: number }) {
-  const [movie, setMovie] = useState<Movie | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+export function MovieDetails() {
+  const params  = useParams();
+  const state = useFetch<Movie>(`http://localhost:3000/movies/${params.id}`)
+  
 
-  useEffect(() => {
-    if (!movieID) {
-      return;
-    }
-
-    const fetchMovie = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const response = await fetch(`http://localhost:3000/movies/${movieID}`);
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! Status: ${response.status}`);
-        }
-
-        const data: Movie = await response.json();
-        setMovie(data);
-      } catch (err: any) {
-        // FIXED: Added type for TypeScript catch block
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchMovie();
-  }, [movieID]);
-
-  if (loading) {
+  if (state.status === "loading") {
     return <p className="loading">Loading movie details...</p>;
   }
-  if (error) {
-    return <p className="error">Error: {error}</p>;
+  if (state.status === "error") {
+    return <p className="error">Error: {state.status}</p>;
   }
-  if (!movie) {
+  if (!state.data) {
     return <div>No movie found</div>;
   }
 
   return (
     <div className="movieDetails">
-      <h1>{movie.title}</h1>
-      <img src={movie.poster_url} alt={`${movie.title} poster`} />
+      <h1>{state.data.title}</h1>
+      <img src={state.data.poster_url} alt={`${state.data.title} poster`} />
       <p>
-        <strong>Release Year:</strong> {movie.release_year}
+        <strong>Release Year:</strong> {state.data.release_year}
       </p>
       <p>
-        <strong>Duration:</strong> {formatMinutes(movie.runtime_minutes)} 
+        <strong>Duration:</strong> {formatMinutes(state.data.runtime_minutes)} 
       </p>
-      <p><strong>Description: </strong>{movie.overview}</p>
+      <p><strong>Description: </strong>{state.data.overview}</p>
     </div>
   );
 }
