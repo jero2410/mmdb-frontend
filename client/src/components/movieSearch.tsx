@@ -1,14 +1,19 @@
-export function MovieSearch({ query, setQuery }: { query: string }) {
+import { useSearchParams } from "react-router";
+
+export function MovieSearch() {
+  const [params, setParams] = useSearchParams();
+  const Search = params.get("Search") ?? "";
+
   return (
-    <div>
       <div>
         <input
           type="text"
           placeholder="Search movies by title"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={Search}
+          onChange={(e) =>
+            setParams(e.target.value ? { Search: e.target.value } : {})
+          }
         />
       </div>
-    </div>
   );
 }
